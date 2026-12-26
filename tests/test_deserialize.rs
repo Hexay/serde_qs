@@ -969,6 +969,31 @@ fn duplicate_key_behavior_error() {
 }
 
 #[test]
+fn duplicate_key_behavior_enum() {
+    use serde_qs::{Config, DuplicateKeyBehavior};
+
+    #[derive(Debug, Deserialize, PartialEq)]
+    #[serde(rename_all = "lowercase")]
+    enum Sort {
+        Asc,
+        Desc,
+    }
+
+    #[derive(Debug, Deserialize, PartialEq)]
+    struct Query {
+        sort: Sort,
+    }
+
+    let query = "sort=asc&sort=desc";
+    let result: Query = serde_qs::from_str(query).unwrap();
+    assert_eq!(result, Query { sort: Sort::Desc });
+
+    let config = Config::new().duplicate_key_behavior(DuplicateKeyBehavior::Error);
+    config.deserialize_str::<Query>(query).unwrap_err();
+    config.deserialize_str::<Query>("sort=asc").unwrap();
+}
+
+#[test]
 fn duplicate_key_behavior_error_nested() {
     use serde_qs::{Config, DuplicateKeyBehavior};
 

@@ -624,6 +624,11 @@ impl<'de> de::Deserializer<'de> for QsDeserializer<'de> {
                 config: self.config,
             }),
             ParsedValue::String(s) => visitor.visit_enum(StringParsingDeserializer::new(s)?),
+            ParsedValue::Sequence(mut seq) => match get_last_string_value(&mut seq, self.config)? {
+                Some(s) => visitor.visit_enum(StringParsingDeserializer::new(s)?),
+                None => Self::from_value(ParsedValue::Sequence(seq), self.config)
+                    .deserialize_any(visitor),
+            },
             _ => self.deserialize_any(visitor),
         }
     }
